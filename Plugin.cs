@@ -12,6 +12,12 @@ namespace SentinelReset;
 
 public sealed class Settings : SentinelPreferences
 {
+    internal void Migrate()
+    {
+        if (Version >= 2) return;
+        if (Page == 5) Page = 7; // Appearance moved after the two new tabs.
+        Version = 2;
+    }
     public Dictionary<string, Journal> Characters { get; set; } = [];
     internal Journal Open(ulong id)
     {
@@ -28,15 +34,17 @@ public sealed class Plugin : IDalamudPlugin
     private readonly SentinelHost host;
     public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IFramework framework,
         IClientState client, IPlayerState player, IDutyState duty, ICondition conditions, IDataManager data,
-        INotificationManager notifications)
+        INotificationManager notifications, IAddonLifecycle lifecycle)
     {
         var settings = pi.GetPluginConfig() as Settings ?? new();
+        settings.Migrate();
         feature = new(settings, () => pi.SavePluginConfig(settings), framework, client, player, duty, conditions,
-            new ResetReader(data), notifications, pi);
+            new ResetReader(data), notifications, pi, lifecycle);
         try
         {
             host = new SentinelHost(pi, commands, "SentinelReset", "Sentinel Reset", "/sreset",
                 settings, feature.SaveSoon, feature.Pages, feature.Draw, feature.ExtraDraw, feature.Command, feature.Summary);
+            feature.Fonts = host.Fonts;
         }
         catch { feature.Dispose(); throw; }
     }
@@ -54,7 +62,8 @@ internal sealed partial class Feature : IDisposable
     private readonly ICondition? conditions;
     private readonly ResetReader? reader;
     private readonly INotificationManager? notifications;
-    private readonly IDisposable? connection;
+    private readonly IAddonLifecycle? lifecycle;
+    internal ObsidianFonts? Fonts { get; set; }
     private ulong character;
     private long saveAt, tickAt, noticeUntil;
     private bool saveFailed, disposed;
@@ -64,7 +73,7 @@ internal sealed partial class Feature : IDisposable
 
     internal Feature(Settings options, Action persist, IFramework? framework = null, IClientState? client = null,
         IPlayerState? player = null, IDutyState? duty = null, ICondition? conditions = null,
-        ResetReader? reader = null, INotificationManager? notifications = null, IDalamudPluginInterface? pi = null)
+        ResetReader? reader = null, INotificationManager? notifications = null, IDalamudPluginInterface? pi = null, IAddonLifecycle? lifecycle = null)
     {
         settings = options;
         save = persist;
@@ -75,9 +84,10 @@ internal sealed partial class Feature : IDisposable
         this.conditions = conditions;
         this.reader = reader;
         this.notifications = notifications;
+        this.lifecycle = lifecycle;
         if (client != null) client.Logout += Logout;
         if (framework != null) framework.Update += Update;
-        connection = Connect(pi);
+        Connect(pi);
     }
 
     internal void SelectCharacter(ulong id)
@@ -86,6 +96,7 @@ internal sealed partial class Feature : IDisposable
         Flush();
         character = id;
         Book = id == 0 ? null : settings.Open(id);
+        if (Book?.Prepare(Clock()) == true) SaveSoon();
         notice = "";
         tickAt = 0;
         Fresh();
@@ -108,7 +119,11 @@ internal sealed partial class Feature : IDisposable
         }
         if (saveAt != 0 && ms >= saveAt) Flush();
     }
-    private void Refresh() => Volatile.Write(ref summary, Book == null ? "Waiting for character" : Describe(Book));
+    private void Refresh()
+    {
+        overlayRefreshAt = 0;
+        Volatile.Write(ref summary, Book == null ? "Waiting for character" : Describe(Book));
+    }
     public string Summary() => Volatile.Read(ref summary);
     public void SaveSoon()
     {
@@ -133,7 +148,6 @@ internal sealed partial class Feature : IDisposable
         disposed = true;
         if (framework != null) framework.Update -= Update;
         if (client != null) client.Logout -= Logout;
-        connection?.Dispose();
         Disconnect();
         Flush();
     }

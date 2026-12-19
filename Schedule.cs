@@ -74,7 +74,8 @@ public sealed class Entry
         Observed = false;
     }
     public int Value(DateTimeOffset now, Region region) =>
-        Boundary == Schedule.Next(Cycle, region, now) && Updated <= now ? Math.Clamp(Count, 0, Math.Max(1, Target)) : 0;
+        Boundary == Schedule.Next(Cycle, region, now) && Updated is { } at && at <= now &&
+        Schedule.Next(Cycle, region, at) == Boundary ? Math.Clamp(Count, 0, Math.Max(1, Target)) : 0;
     public bool Complete(DateTimeOffset now, Region region) => Value(now, region) >= Math.Max(1, Target);
     public bool Locked(DateTimeOffset now) => Cycle == Cycle.Fashion && now < Schedule.Judge(now);
     public void Mark(DateTimeOffset now, Region region, int value, bool observed = false)
@@ -91,9 +92,10 @@ public sealed class Entry
     }
 }
 
-public sealed class Journal
+public sealed partial class Journal
 {
     private static Entry Task(string name, Cycle cycle, bool pinned = false) => new() { Name = name, Cycle = cycle, Pinned = pinned };
+    private static Entry AllianceTask() => new() { Name = "Alliance raid rewards", Cycle = Cycle.Weekly, Enabled = false };
     [Newtonsoft.Json.JsonProperty(ObjectCreationHandling = Newtonsoft.Json.ObjectCreationHandling.Replace)]
     public List<Entry> Items { get; set; } =
     [
@@ -108,7 +110,7 @@ public sealed class Journal
         Task("Expert roulette",Cycle.Daily),Task("Level cap roulette",Cycle.Daily),
         Task("High-level roulette",Cycle.Daily),Task("Main scenario roulette",Cycle.Daily),
         Task("Normal raid roulette",Cycle.Daily),Task("Guildhest roulette",Cycle.Daily),
-        Task("Mentor roulette",Cycle.Daily)
+        Task("Mentor roulette",Cycle.Daily),AllianceTask()
     ];
     public Region Region { get; set; }
     public bool Overlay { get; set; }
@@ -132,6 +134,7 @@ public sealed class Journal
                 || row.HasManualOverride(now, Region) || row.Complete(now, Region)
                 || !reading.Current(row.Cycle, Region, now)
                 || !reading.Tasks.TryGetValue(row.Name, out var status) || !status.Confirmed) continue;
+            if (row.Boundary <= now) Archive(row);
             row.Mark(now, Region, 1, true);
             changed = true;
         }
@@ -157,6 +160,7 @@ public sealed class Journal
     {
         int updated = 0;
         if (id == 0) return 0;
+        RollOver(now);
         foreach (var row in Items)
         {
             if (!row.Enabled || !row.Custom || row.Duty != id || row.Complete(now, Region)) continue;
