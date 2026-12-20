@@ -2,7 +2,7 @@ namespace SentinelReset;
 
 internal static class Demo
 {
-    public static Feature Create(Settings settings)
+    public static Feature Create(Settings settings, bool showCarnivale = false)
     {
         var time = new DateTimeOffset(2026, 12, 18, 20, 0, 0, TimeSpan.Zero);
         var f = new Feature(settings, () => { }) { Clock = () => time };
@@ -30,8 +30,11 @@ internal static class Demo
         status.Locked("Mentor roulette", "Mentor requirement");
         status.Tomes(220,450);
         status.Allied(6,6);
-        foreach (var row in j.Items.Where(Carnivale.Matches)) row.Enabled = true;
-        f.ReadAzure = () => CarnivaleTests.Snapshot(time);
+        if (showCarnivale)
+        {
+            foreach (var row in j.Items.Where(Carnivale.Matches)) row.Enabled = true;
+            f.ReadAzure = () => CarnivaleTests.Snapshot(time);
+        }
         f.Accept(j, status, time);
         return f;
     }

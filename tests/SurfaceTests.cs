@@ -19,7 +19,7 @@ internal static class SurfaceTests
             io.Fonts.AddFontDefault();
             if (!io.Fonts.Build()) throw new InvalidOperationException("Font build");
             var options = new Settings();
-            using var feature = Demo.Create(options);
+            using var feature = Demo.Create(options, showCarnivale: true);
             using var panel = new SentinelPanel(options, "Sentinel Reset", feature.Pages, () => { }, feature.Draw) { Open = true };
             foreach (var (width, height, scale) in new[] { (1920, 1080, 1f), (2560, 1440, 1.25f), (3840, 2160, 2f) })
                 foreach (var theme in new[] { 2, 1, 2 })
