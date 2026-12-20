@@ -30,6 +30,8 @@ internal static class Demo
         status.Locked("Mentor roulette", "Mentor requirement");
         status.Tomes(220,450);
         status.Allied(6,6);
+        foreach (var row in j.Items.Where(Carnivale.Matches)) row.Enabled = true;
+        f.ReadAzure = () => CarnivaleTests.Snapshot(time);
         f.Accept(j, status, time);
         return f;
     }

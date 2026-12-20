@@ -56,6 +56,12 @@ public sealed partial class Journal
             unique.Add(AllianceTask());
             changed = true;
         }
+        foreach (var name in Carnivale.Tasks)
+        {
+            if (unique.Any(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) continue;
+            unique.Add(WeeklyChallenge(name));
+            changed = true;
+        }
         Items = unique;
         return RollOver(now) || changed;
     }
@@ -65,8 +71,7 @@ public sealed partial class Journal
         if (row.Boundary is not { } end || row.Updated is not { } at || at >= end ||
             row.Count < Math.Max(1, row.Target) || History.Exists(h => h.End == end &&
                 (h.Id == row.Id || (!row.Custom && h.Name == row.Name)))) return;
-        var record = new Completion(row.Id, row.Name, row.Cycle, end, at,
-            !row.Observed ? "Manual" : row.Duty == 0 ? "Game" : "Duty");
+        var record = new Completion(row.Id, row.Name, row.Cycle, end, at, row.SourceLabel);
         int i = History.FindIndex(h => h.End < end || h.End == end && h.At < at);
         History.Insert(i < 0 ? History.Count : i, record);
         if (History.Count > HistoryLimit) History.RemoveRange(HistoryLimit, History.Count - HistoryLimit);

@@ -10,7 +10,7 @@ using Native = FFXIVClientStructs.FFXIV.Client.Game.UI;
 namespace SentinelReset;
 
 internal enum Evidence { Unknown, Hint, Locked, Incomplete, Complete }
-internal readonly record struct Observation(string Detail, Evidence State)
+internal readonly record struct Observation(string Detail, Evidence State, long? ObservedUnix = null)
 {
     internal bool Confirmed => State == Evidence.Complete;
     public static implicit operator Observation((string Detail, bool Confirmed) tuple)
@@ -67,12 +67,20 @@ internal sealed class Reading(DateTimeOffset now)
     {
         "Wondrous Tails pickup" or "Weekly tomestone cap" or "Custom deliveries" or "Allied society quests" or
         "Mini Cactpot" or "Fashion Report judging" => "Game + manual",
+        _ when Carnivale.Tasks.Contains(name) => "Azure + manual",
         "Daily hunt bills" or "Weekly elite bills" => "Held bills + manual",
         _ => Roulettes.ContainsKey(name) ? "Game + manual" : "Manual"
     };
     internal bool Current(Cycle cycle, Region region, DateTimeOffset clock) =>
         At <= clock && clock - At < TimeSpan.FromSeconds(30)
         && Schedule.Next(cycle, region, At) == Schedule.Next(cycle, region, clock);
+
+    internal Observation? Status(Entry row, Region region, DateTimeOffset clock)
+    {
+        if (!Current(row.Cycle, region, clock) || !Tasks.TryGetValue(row.Name, out var status)) return null;
+        if (status.ObservedUnix is long at && (!Carnivale.Matches(row) || at <= clock.ToUnixTimeSeconds() - 30)) return null;
+        return status;
+    }
 
     internal void Tomes(int earned, int cap)
     {

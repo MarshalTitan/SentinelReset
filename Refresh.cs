@@ -72,8 +72,7 @@ internal sealed partial class Feature
     }
 
     private Observation? LiveStatus(Entry row, Journal j, DateTimeOffset now) =>
-        !row.Custom && j.ReadGame && reading != null && reading.Current(row.Cycle, j.Region, now) &&
-            reading.Tasks.TryGetValue(row.Name, out var status) ? status : null;
+        !row.Custom && j.ReadGame ? reading?.Status(row, j.Region, now) : null;
 
     private bool Unavailable(Entry row, Journal j, DateTimeOffset now) =>
         LiveStatus(row, j, now)?.State == Evidence.Locked;

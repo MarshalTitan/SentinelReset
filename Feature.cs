@@ -32,6 +32,7 @@ internal sealed partial class Feature
 
 
     private ICallGateProvider<string>? duo;
+    internal Func<string?>? ReadAzure;
     internal string DuoSummary() => disposed || Book is not { ShareDuo: true } j ||
         (framework != null && !framework.IsInFrameworkUpdateThread) || (player != null && !Live)
             ? "" : j.Counts(Clock()).Shared;
@@ -45,6 +46,11 @@ internal sealed partial class Feature
         if (client != null) client.TerritoryChanged += Exit;
         Subscribe();
         if (pi == null) return;
+        ReadAzure = () =>
+        {
+            var gate = pi.GetIpcSubscriber<string>(Carnivale.Channel);
+            return gate.HasFunction ? gate.InvokeFunc() : null;
+        };
         try
         {
             var provider = pi.GetIpcProvider<string>("Sentinel.SentinelReset.Duo.v1");
@@ -62,6 +68,7 @@ internal sealed partial class Feature
         }
         if (client != null) client.TerritoryChanged -= Exit;
         Unsubscribe();
+        ReadAzure = null;
         try { duo?.UnregisterFunc(); } catch (Exception) { }
     }
     private void Exit(uint _)
@@ -162,6 +169,7 @@ internal sealed partial class Feature
         if (Book != j || !j.ReadGame) return;
         reading = next;
         if (reading == null) return;
+        if (reading.Current(Cycle.Weekly, j.Region, now)) Carnivale.Read(reading, j, character, ReadAzure);
         if (j.TicketsPlayed == 3 && j.TicketDay == Schedule.Next(Cycle.Daily, j.Region, now))
             reading.Tasks["Mini Cactpot"] = ("3 / 3 plays seen", true);
         reading.CheckTransition(previous);
@@ -245,7 +253,7 @@ internal sealed partial class Feature
         if (c.Hit("pin" + tag, 10, y + 10, 50, 53, "Pin in overview and overlay")) { e.Pinned = !e.Pinned; Changed(); }
         c.Text(e.Name + (e.Target > 1 ? $"   {n}/{e.Target}" : ""), 67, y + 19, 22, c.Width - 251, done ? Mint : Ink, true);
         var status = e.Source(now, j.Region);
-        bool manual = !e.Custom && e.HasManualOverride(now, j.Region) && Reading.Mode(e.Name) == "Game + manual";
+        bool manual = !e.Custom && e.HasManualOverride(now, j.Region) && (Reading.Mode(e.Name) is "Game + manual" or "Azure + manual");
         uint statusColor = manual && j.ReadGame ? Mint : Silver;
         if (!e.Custom && !manual && LiveStatus(e, j, now) is { } live && (!done || live.Confirmed))
         {
@@ -258,6 +266,8 @@ internal sealed partial class Feature
                 _ => "Unconfirmed · "
             }) + live.Detail;
         }
+        else if (!manual && !done && j.ReadGame && Carnivale.Matches(e))
+            status = "Unconfirmed · Open the briefing with Azure";
         else if (!manual && !done && j.ReadGame && e.Name == "Mini Cactpot" && j.TicketDay == next)
             status = $"Unconfirmed · {j.TicketsPlayed} / 3 plays seen";
         string detail = locked ? $"Locked · Opens {Schedule.Judge(now).LocalDateTime:ddd HH:mm}" :
@@ -362,7 +372,7 @@ internal sealed partial class Feature
             if (t.Custom && c.Button("remove" + id, selected == t.Id ? "Confirm" : "Delete", c.Width - 282, y + 6, 129, 42, color: Danger))
             { if (selected == t.Id) { j.Items.Remove(t); selected = null; Changed(); } else selected = t.Id; }
             if (c.Button("enable" + id, t.Enabled ? "Shown" : "Hidden", c.Width - 138, y + 6, 134, 42, color: t.Enabled ? Mint : Silver))
-            { t.Enabled = !t.Enabled; Changed(); }
+            { t.Enabled = !t.Enabled; if (Carnivale.Matches(t)) readAt = 0; Changed(); }
             y += 70;
         }
         End(c, y + 12);

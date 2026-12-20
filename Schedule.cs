@@ -84,11 +84,12 @@ public sealed class Entry
         Count = Math.Clamp(value, 0, Math.Max(1, Target)); Updated = now.ToUniversalTime();
         Boundary = Schedule.Next(Cycle, region, now); Observed = observed;
     }
+    internal string SourceLabel => !Observed ? "Manual" : Duty != 0 ? "Duty" : Carnivale.Matches(this) ? "Azure" : "Game";
     public string Source(DateTimeOffset now, Region region)
     {
         if (Updated == null || Updated > now || Boundary != Schedule.Next(Cycle, region, now))
             return Duty == 0 ? "Unconfirmed" : "Awaiting duty";
-        return $"{(Observed ? (Duty == 0 ? "Game" : "Duty") : "Manual")} · {Updated.Value.LocalDateTime:g}";
+        return $"{SourceLabel} · {Updated.Value.LocalDateTime:g}";
     }
 }
 
@@ -96,6 +97,7 @@ public sealed partial class Journal
 {
     private static Entry Task(string name, Cycle cycle, bool pinned = false) => new() { Name = name, Cycle = cycle, Pinned = pinned };
     private static Entry AllianceTask() => new() { Name = "Alliance raid rewards", Cycle = Cycle.Weekly, Enabled = false };
+    private static Entry WeeklyChallenge(string name) => new() { Name = name, Cycle = Cycle.Weekly, Enabled = false };
     [Newtonsoft.Json.JsonProperty(ObjectCreationHandling = Newtonsoft.Json.ObjectCreationHandling.Replace)]
     public List<Entry> Items { get; set; } =
     [
@@ -110,7 +112,8 @@ public sealed partial class Journal
         Task("Expert roulette",Cycle.Daily),Task("Level cap roulette",Cycle.Daily),
         Task("High-level roulette",Cycle.Daily),Task("Main scenario roulette",Cycle.Daily),
         Task("Normal raid roulette",Cycle.Daily),Task("Guildhest roulette",Cycle.Daily),
-        Task("Mentor roulette",Cycle.Daily),AllianceTask()
+        Task("Mentor roulette",Cycle.Daily),AllianceTask(),
+        ..Carnivale.Tasks.Select(WeeklyChallenge)
     ];
     public Region Region { get; set; }
     public bool Overlay { get; set; }
@@ -132,8 +135,7 @@ public sealed partial class Journal
         {
             if (row.Custom || row.Duty != 0 || row.Target != 1 || row.Locked(now)
                 || row.HasManualOverride(now, Region) || row.Complete(now, Region)
-                || !reading.Current(row.Cycle, Region, now)
-                || !reading.Tasks.TryGetValue(row.Name, out var status) || !status.Confirmed) continue;
+                || reading.Status(row, Region, now) is not { Confirmed: true }) continue;
             if (row.Boundary <= now) Archive(row);
             row.Mark(now, Region, 1, true);
             changed = true;

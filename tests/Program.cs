@@ -122,4 +122,5 @@ Check(!reminder.Due(At(20,14),na), "Completed tasks do not notify");
 Check(fixture.Command("overlay") && book.Overlay && fixture.Command("overlay") && !book.Overlay, "Overlay command toggles per character");
 
 CycleTests.Run(Check);
+CarnivaleTests.Run(Check);
 if (!args.Contains("--logic-only")) { SurfaceTests.Run(); OverlayTests.Run(); }

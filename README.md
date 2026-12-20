@@ -14,6 +14,12 @@ Open `/sreset`. Daily and weekly tasks are stored per character. Under **Customi
 - **Challenge log** shows individual weekly game flags. Open the game's Timers and Challenge Log if this week's data has not loaded. These flags stay separate from the checklist total.
 - To make progress available to Sentinel Duo, turn on **Customize → Share counts with Duo** on this character. The local endpoint supplies four numbers only. Choose which friends can see those numbers in Duo. Sharing starts off.
 
+## Masked Carnivale with Sentinel Azure
+
+Under **Customize**, show the Novice, Moderate or Advanced Masked Carnivale activities you want on **Weekly**. Each starts hidden and can be checked manually. To use automatic confirmation, enable game readings and load Sentinel Azure. Open the in-game Masked Carnivale briefing for at least three seconds, then reopen it after a challenge to refresh reward credit. Use `/sreset refresh` to check immediately.
+
+Reset reads `Sentinel.SentinelAzure.Progress.v1` locally only for characters tracking these activities. It checks the current character, Tuesday 08:00 UTC reset, observation age and three distinct challenge stages. Each verified weekly reward counts once. An unknown flag stays unconfirmed. Lifetime stage clears never grant weekly credit. Only checklist completions are saved, and the existing manual override and sharing settings still apply.
+
 ## How confirmation works
 
 **Complete** or **Game** identifies a positive reading. **Incomplete** means the observed game flag or count is still short of the target. **Locked** indicates a known level, quest or timing restriction. Unverified unlock conditions may still exist. **Unconfirmed** means there is insufficient evidence. **Duty** marks a matching clear. **Manual** marks a player correction, including Undo.
