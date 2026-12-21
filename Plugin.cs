@@ -6,6 +6,7 @@ using Dalamud.Game.DutyState;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using SentinelCore.UI;
+using SentinelCore.Diagnostics;
 using static SentinelCore.UI.Obsidian;
 
 namespace SentinelReset;
@@ -54,6 +55,7 @@ public sealed class Plugin : IDalamudPlugin
 internal sealed partial class Feature : IDisposable
 {
     private readonly Settings settings;
+    private readonly SentinelSignals? diagnostics;
     private readonly Action save;
     private readonly IFramework? framework;
     private readonly IClientState? client;
@@ -76,6 +78,7 @@ internal sealed partial class Feature : IDisposable
         ResetReader? reader = null, INotificationManager? notifications = null, IDalamudPluginInterface? pi = null, IAddonLifecycle? lifecycle = null)
     {
         settings = options;
+        if (pi != null) diagnostics = new SentinelSignals(pi, SignalSource.Reset);
         save = persist;
         this.framework = framework;
         this.client = client;
@@ -133,7 +136,12 @@ internal sealed partial class Feature : IDisposable
     {
         if (saveAt == 0) return;
         try { save(); saveAt = 0; saveFailed = false; }
-        catch { saveAt = Environment.TickCount64 + 7000; saveFailed = true; }
+        catch
+        {
+            if (!saveFailed) diagnostics?.Emit(SignalKind.Error);
+            saveAt = Environment.TickCount64 + 7000;
+            saveFailed = true;
+        }
     }
     private void Changed(string note = "")
     {
@@ -150,6 +158,7 @@ internal sealed partial class Feature : IDisposable
         if (client != null) client.Logout -= Logout;
         Disconnect();
         Flush();
+        diagnostics?.Dispose();
     }
 
     public void Draw(int page, ObsidianCanvas c)

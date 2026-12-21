@@ -23,6 +23,16 @@ Check(fixture.Book == book, "Login restores data");
 
 DateTimeOffset At(int d, int h) => new(2026, 12, d, h, 0, 0, TimeSpan.Zero);
 const Region na = Region.NorthAmerica;
+var pendingBook = new Journal();
+pendingBook.Items.Clear();
+pendingBook.Items.Add(new Entry { Name = "PRIVATE", Custom = true, Cycle = Cycle.Supply, Enabled = true });
+pendingBook.Items.Add(new Entry { Name = "PRIVATE", Custom = true, Cycle = Cycle.Weekly, Enabled = true });
+pendingBook.Items.Add(new Entry { Name = "Disabled", Custom = true, Cycle = Cycle.Daily, Enabled = false });
+string summary = fixture.Describe(pendingBook);
+Check(summary.StartsWith("1 daily · 1 weekly left") && !summary.Contains("PRIVATE") && summary.Length<=160 &&
+    summary.Split('\n').Length==2, "Hub counts active reset groups without task names");
+pendingBook.Items[1].Mark(fixture.Clock(), pendingBook.Region, 1);
+Check(fixture.Describe(pendingBook)=="1 daily · 0 weekly left\n1 confirmed", "Confirmed task removed from Hub remaining count");
 var daily = new Entry { Name = "Daily" };
 daily.Mark(At(18, 14), na, 1);
 Check(daily.Complete(At(18, 15).AddTicks(-1), na) && !daily.Complete(At(18, 15), na), "Daily boundary including exact instant");

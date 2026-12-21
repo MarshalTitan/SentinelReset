@@ -79,3 +79,7 @@ python .github/package.py check
 ```
 
 The pinned package digests are checked against the embedded libraries. Test data is excluded from the release assembly. The plugin includes its Core libraries. The main command, plugin installer controls and appearance panel use the shared companion host. Modern 3 Obsidian is the default and Modern 2 is selectable. The local summary endpoint is `Sentinel.SentinelReset.Summary.v1`. The optional `Sentinel.SentinelReset.Duo.v1` returns `dailyDone|dailyTotal|weeklyDone|weeklyTotal` on the game thread, or an empty string when unavailable or disabled.
+
+## Local dashboard and diagnostics
+
+Hub shows pending daily and weekly activities using the same grouping as the checklists. Disabled activities are excluded. Entries currently known to be unavailable appear separately. Remaining counts include entries waiting for confirmation. Rewind can record typed duty credits, new readings, rollover and save failures. Task names and personal notes stay local to Reset.

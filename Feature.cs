@@ -1,3 +1,4 @@
+using SentinelCore.Diagnostics;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Conditions;
@@ -116,7 +117,11 @@ internal sealed partial class Feature
             catch (Exception) { /* Wait for a new daily bonus flag instead. */ }
         }
         readAt = Environment.TickCount64 + 3500;
-        if (ConsumeDuty(ref observed, args.ContentFinderCondition.RowId, Book, now)) Changed("Duty progress recorded.");
+        if (ConsumeDuty(ref observed, args.ContentFinderCondition.RowId, Book, now))
+        {
+            diagnostics?.Emit(SignalKind.DutyCompleted);
+            Changed("Duty progress recorded.");
+        }
     }
     internal static bool ConsumeDuty(ref uint pending, uint completed, Journal journal, DateTimeOffset now)
     {
@@ -129,6 +134,7 @@ internal sealed partial class Feature
         var now = Clock();
         if (j.RollOver(now, previous))
         {
+            diagnostics?.Emit(SignalKind.StateChanged);
             SaveSoon();
             reading = null;
             readAt = 0;
@@ -173,13 +179,21 @@ internal sealed partial class Feature
         if (j.TicketsPlayed == 3 && j.TicketDay == Schedule.Next(Cycle.Daily, j.Region, now))
             reading.Tasks["Mini Cactpot"] = ("3 / 3 plays seen", true);
         reading.CheckTransition(previous);
-        if (j.Apply(reading, now)) SaveSoon();
+        if (j.Apply(reading, now)) { diagnostics?.Emit(SignalKind.StateChanged); SaveSoon(); }
     }
-    private string Describe(Journal j)
+    internal string Describe(Journal j)
     {
         var now = Clock();
-        var count = j.Counts(now);
-        return $"{count.Done} / {count.Count} confirmed\nDaily in {Schedule.Remaining(Schedule.Next(Cycle.Daily, j.Region, now) - now)}";
+        int daily = 0, weekly = 0, unavailable = 0, confirmed = 0;
+        foreach (var task in j.Active())
+        {
+            if (task.Complete(now, j.Region)) { confirmed++; continue; }
+            if (Unavailable(task, j, now)) { unavailable++; continue; }
+            if (task.Cycle is Cycle.Daily or Cycle.Supply) daily++;
+            else weekly++;
+        }
+        var excluded = unavailable == 0 ? "" : $" · {unavailable} unavailable";
+        return $"{daily} daily · {weekly} weekly left\n{confirmed} confirmed{excluded}";
     }
     public bool Command(string args)
     {
