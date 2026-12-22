@@ -27,6 +27,7 @@ var t = new DateTimeOffset(2026, 12, 18, 20, 0, 0, TimeSpan.Zero);
     Check(prefs.Page==8,"Prior appearance page preserved");
 }
 var options = new Settings();
+Check(Feature.Counts("Unconfirmed") && Feature.Counts("2/8") && !Feature.Counts("unrelated"),"Partial Roster totals remain visible without free text");
 Check(options.Theme == SentinelCore.UI.Obsidian.Theme, "Obsidian default");
 Check(options.Open(11) != options.Open(22) && options.Open(11) == options.Open(11), "Character isolation");
 var settings = new Settings();

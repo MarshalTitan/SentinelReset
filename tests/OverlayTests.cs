@@ -1,3 +1,4 @@
+using SentinelCore.UI;
 using Dalamud.Bindings.ImGui;
 using Newtonsoft.Json;
 using System.Numerics;
@@ -23,10 +24,11 @@ internal static class OverlayTests
                 io.FontGlobalScale = dpi;
                 io.Fonts.AddFontDefault();
                 if (!io.Fonts.Build()) throw new InvalidOperationException("Atlas");
-                foreach (var theme in new[] { 2, 1, 2 })
+                foreach (var theme in new[] { 2, 1, 3, 4, 0, 5 })
                 foreach (var text in new[] { .85f, 1f, 1.35f })
                 {
-                    var settings = new Settings { Theme = theme, Opacity = .86f };
+                    using var preview = Appearance.Preview(theme==5 ? ThemeSpec.BuiltIns[2] with {Accent=0xffbb88}:ThemeSpec.BuiltIns[theme]);
+                    var settings = new Settings { Theme = Math.Min(2,theme), Opacity = .86f };
                     settings.Design.TextScale = text;
                     using var feature = Demo.Create(settings);
                     var book = feature.Book!;

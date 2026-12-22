@@ -68,6 +68,7 @@ public sealed partial class Journal
 
 internal sealed partial class Feature
 {
+    internal static bool Counts(string? s)=>s=="Unconfirmed" || s is {Length:>0 and <=20} && s.All(c=>char.IsAsciiDigit(c)||c is ' ' or '/' or '—' or '-');
     private PlanningPort? planning;
     private IDalamudPluginInterface? plannerApi;
     private ICommandManager? commands;
@@ -120,7 +121,6 @@ internal sealed partial class Feature
                 if(ipc.HasFunction && ipc.InvokeFunc() is {Length:>0 and <=8192} json)
                 {
                     var time=Clock().ToUnixTimeSeconds();
-                    static bool Counts(string? s)=>s is {Length:>0 and <=20} && s.All(c=>char.IsAsciiDigit(c)||c is ' ' or '/' or '—' or '-');
                     rosterOverview=(JsonSerializer.Deserialize<Account[]>(json)??[]).Where(x=>x is {Slot:>=0,ObservedUnix:>0} &&
                         x.ObservedUnix<=time && Counts(x.Daily) && Counts(x.Weekly)).Take(16)
                         .Select(x=>$"Slot {x.Slot} · roulettes {x.Daily} · weekly tomes {x.Weekly} · {(time-x.ObservedUnix)/60} min ago").ToArray();
