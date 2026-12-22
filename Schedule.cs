@@ -52,6 +52,8 @@ public sealed class Entry
     public bool Enabled { get; set; } = true;
     public bool Custom { get; set; }
     public uint Duty { get; set; }
+    public int Minutes {get;set;}=20;
+    public DateTimeOffset? PlannedFor {get;set;}
     public int Target { get; set; } = 1;
     public int Count { get; set; }
     public bool Observed { get; set; }

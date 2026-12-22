@@ -83,3 +83,9 @@ The pinned package digests are checked against the embedded libraries. Test data
 ## Local dashboard and diagnostics
 
 Hub shows pending daily and weekly activities using the same grouping as the checklists. Disabled activities are excluded. Entries currently known to be unavailable appear separately. Remaining counts include entries waiting for confirmation. Rewind can record typed duty credits, new readings, rollover and save failures. Task names and personal notes stay local to Reset.
+
+## Weekly planner · 0.2.1.0
+
+Set your playtime and adjust each task estimate. Every entry starts at 20 minutes. Tasks with less than two hours left come first, with pins, earlier deadlines and shorter sessions breaking ties. The planner leaves deferred and locked tasks out of the current time budget. Review the list and use Schedule reminders to send up to 24 generic timed appointments to Scheduler. This action never queues content. Hub can read eligible built-in recommendations. Custom task names stay local.
+
+The calendar groups resets by deadline and shows consecutive recorded cycles. Gaps in the recorded history break a streak. Weekly history groups completions by their actual reset boundary. Only explicit incomplete readings in the final two minutes are retained as unclaimed candidates. A late recorded completion supersedes those observations. Confirm a miss yourself if the reward was actually lost. Roster comparisons use anonymous, timestamped local slots when that provider is available.

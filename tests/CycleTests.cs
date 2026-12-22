@@ -105,7 +105,7 @@ internal static class CycleTests
         check(active.Apply(fashion, second) && active.Counts(second).Weekly == 1, "Positive judging result adds one weekly confirmation");
         var prefs = new Settings { Page = 5, Theme = 1 };
         prefs.Migrate();
-        check(prefs is { Page: 7, Theme: 1, Version: 2 }, "Migration retains Appearance and Modern 2");
+        check(prefs is { Page: 8, Theme: 1, Version: 3 }, "Migration retains Appearance and Modern 2");
         using var feature = new Feature(prefs, () => { }) { Clock = () => second };
         feature.SelectCharacter(7);
         check(feature.DuoSummary() == "", "Duo sharing starts disabled");

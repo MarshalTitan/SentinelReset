@@ -29,6 +29,8 @@ public sealed partial class Journal
         var ids = new HashSet<Guid>();
         var unique = new List<Entry>();
         History ??= [];
+        Expiring ??= [];
+        Budget=Math.Clamp(Budget,1,1440);
         foreach (var row in Items ?? [])
         {
             if (row == null || string.IsNullOrWhiteSpace(row.Name)) { changed = true; continue; }
@@ -71,6 +73,7 @@ public sealed partial class Journal
         if (row.Boundary is not { } end || row.Updated is not { } at || at >= end ||
             row.Count < Math.Max(1, row.Target) || History.Exists(h => h.End == end &&
                 (h.Id == row.Id || (!row.Custom && h.Name == row.Name)))) return;
+        Expiring.RemoveAll(x=>x.Task==row.Id && x.End==end);
         var record = new Completion(row.Id, row.Name, row.Cycle, end, at, row.SourceLabel);
         int i = History.FindIndex(h => h.End < end || h.End == end && h.At < at);
         History.Insert(i < 0 ? History.Count : i, record);

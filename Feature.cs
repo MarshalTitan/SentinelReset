@@ -18,7 +18,7 @@ internal sealed partial class Feature
         new(0,"Overview",ObsidianIcon.Grid),new(1,"Daily",ObsidianIcon.Clock),
         new(2,"Weekly",ObsidianIcon.Calendar),new(3,"Allowances",ObsidianIcon.Book),
         new(4,"Customize",ObsidianIcon.Tune,true),
-        new(5,"History",ObsidianIcon.History),new(6,"Challenge log",ObsidianIcon.Target)
+        new(5,"History",ObsidianIcon.History),new(6,"Challenge log",ObsidianIcon.Target),new(7,"Planner",ObsidianIcon.Layers)
     ];
     private static readonly string[] Regions = ["North America", "Europe", "Japan", "Oceania"];
     private static readonly string[] Cycles = ["Daily", "Weekly"];
@@ -82,6 +82,7 @@ internal sealed partial class Feature
     private void Fresh()
     {
         previous.Clear();
+        planOffset=planMode=0;requested=null;sendFor=0;rosterOverview=[];compareRoster=goalsRequested=false;
         ticket.Close();
         overlayFirst = true;
         pins.Clear();
@@ -179,6 +180,7 @@ internal sealed partial class Feature
         if (j.TicketsPlayed == 3 && j.TicketDay == Schedule.Next(Cycle.Daily, j.Region, now))
             reading.Tasks["Mini Cactpot"] = ("3 / 3 plays seen", true);
         reading.CheckTransition(previous);
+        if(j.ObserveDeadlines(now,reading))SaveSoon();
         if (j.Apply(reading, now)) { diagnostics?.Emit(SignalKind.StateChanged); SaveSoon(); }
     }
     internal string Describe(Journal j)
@@ -218,6 +220,7 @@ internal sealed partial class Feature
             case 4: Configure(c, j, now); return;
             case 5: History(c, j, now); return;
             case 6: Challenges(c, j, now); return;
+            case 7: WeeklyPlan(c,j,now);return;
         }
         var daily = Schedule.Next(Cycle.Daily, j.Region, now);
         var weekly = Schedule.Next(Cycle.Weekly, j.Region, now);

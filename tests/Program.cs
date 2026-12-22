@@ -7,6 +7,25 @@ void Check(bool ok, string label)
     Console.WriteLine("PASS " + label);
 }
 var t = new DateTimeOffset(2026, 12, 18, 20, 0, 0, TimeSpan.Zero);
+{
+    var dailyTask=new Entry {Name="Trials roulette",Cycle=Cycle.Daily,Minutes=20};
+    var weeklyTask=new Entry {Name="Raid rewards",Cycle=Cycle.Weekly,Minutes=30};
+    var plan=new Journal {Budget=40,Items=[dailyTask,weeklyTask]};
+    Check(plan.Recommend(t,_=>true).Single(x=>x.Fits).Row==dailyTask,"Short sessions respect the earlier deadline");
+    dailyTask.PlannedFor=t.AddHours(1);
+    Check(plan.Recommend(t,_=>true).Single(x=>x.Fits).Row==weeklyTask,"Deferred plans leave room for other tasks");
+    var last=Schedule.Next(Cycle.Daily,default,t).AddSeconds(-50);
+    var live=new Reading(last);
+    Check(!plan.ObserveDeadlines(last,live),"Unknown outcomes never create misses");
+    live.Progress(dailyTask.Name,"pending",false);
+    Check(plan.ObserveDeadlines(last,live) && !plan.Expiring.Single().Confirmed,"Late sample requires confirmation");
+    dailyTask.Mark(last,default,1,true);
+    plan.RollOver(last.AddSeconds(80));
+    Check(plan.Streak(dailyTask,last.AddSeconds(80))==1 && plan.Expiring.Count==0,"Late completion preserves streak without a miss");
+    var prefs = new Settings {Version=2,Page=7};
+    prefs.Migrate();
+    Check(prefs.Page==8,"Prior appearance page preserved");
+}
 var options = new Settings();
 Check(options.Theme == SentinelCore.UI.Obsidian.Theme, "Obsidian default");
 Check(options.Open(11) != options.Open(22) && options.Open(11) == options.Open(11), "Character isolation");

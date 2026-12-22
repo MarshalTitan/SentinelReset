@@ -15,9 +15,10 @@ public sealed class Settings : SentinelPreferences
 {
     internal void Migrate()
     {
-        if (Version >= 2) return;
-        if (Page == 5) Page = 7; // Appearance moved after the two new tabs.
-        Version = 2;
+        if (Version>=3)return;
+        if (Version==2){if(Page==7)Page=8;Version=3;return;}
+        if (Page == 5) Page = 8; // Appearance moved after the two new tabs.
+        Version = 3;
     }
     public Dictionary<string, Journal> Characters { get; set; } = [];
     internal Journal Open(ulong id)
@@ -46,6 +47,7 @@ public sealed class Plugin : IDalamudPlugin
             host = new SentinelHost(pi, commands, "SentinelReset", "Sentinel Reset", "/sreset",
                 settings, feature.SaveSoon, feature.Pages, feature.Draw, feature.ExtraDraw, feature.Command, feature.Summary);
             feature.Fonts = host.Fonts;
+            feature.Planning(pi,commands);
         }
         catch { feature.Dispose(); throw; }
     }
@@ -114,6 +116,7 @@ internal sealed partial class Feature : IDisposable
         long ms = Environment.TickCount64;
         var id = Current;
         if (id != character) SelectCharacter(id);
+        if(sendFor!=0){DispatchPlans();sendFor=0;}
         if (Book != null && ms >= tickAt)
         {
             tickAt = ms + 1000;
@@ -158,6 +161,7 @@ internal sealed partial class Feature : IDisposable
         if (client != null) client.Logout -= Logout;
         Disconnect();
         Flush();
+        planning?.Dispose();
         diagnostics?.Dispose();
     }
 
