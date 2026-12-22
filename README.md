@@ -1,5 +1,11 @@
 # Sentinel Reset
 
+## Install or update
+
+In **Dalamud Settings → Experimental → Custom Plugin Repositories**, add `https://raw.githubusercontent.com/MarshalTitan/Sentinel/main/repo.json` once and save. Open `/xlplugins`, search for **Sentinel Reset** and choose **Install** or **Update**. The package includes its SentinelCore libraries.
+
+To rebuild an installed version, open the [release tags](https://github.com/MarshalTitan/SentinelReset/tags) and check out `v` followed by the four-part version shown in Dalamud. Use the dependency files and [validation workflow](.github/workflows/release.yml) from that tag.
+
 Open `/sreset`. Daily and weekly tasks are stored per character. Under **Customize**, select your region for the Jumbo Cactpot draw. The default is North America. Display times use the device clock and time zone.
 
 ## Use the checklist
