@@ -3,7 +3,7 @@
     "Author": "MTitan",
     "Name": "Sentinel Reset",
     "InternalName": "SentinelReset",
-    "AssemblyVersion": "0.2.1.1",
+    "AssemblyVersion": "0.2.1.2",
     "Description": "Character checklists, custom reminders, local countdowns and an optional pinned view. Use /sreset to open Sentinel Reset. Works independently of Sentinel Hub.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/MarshalTitan/SentinelReset",
@@ -20,12 +20,12 @@
     "IconUrl": "https://raw.githubusercontent.com/MarshalTitan/SentinelReset/main/assets/icon.png",
     "Punchline": "Plan daily and weekly tasks with personal reset timers.",
     "AcceptsFeedback": true,
-    "TestingAssemblyVersion": "0.2.1.1",
+    "TestingAssemblyVersion": "0.2.1.2",
     "TestingDalamudApiLevel": 15,
     "SupportsProfiles": true,
-    "DownloadLinkInstall": "https://github.com/MarshalTitan/SentinelReset/releases/download/v0.2.1.1/SentinelReset.zip",
-    "DownloadLinkUpdate": "https://github.com/MarshalTitan/SentinelReset/releases/download/v0.2.1.1/SentinelReset.zip",
-    "DownloadLinkTesting": "https://github.com/MarshalTitan/SentinelReset/releases/download/v0.2.1.1/SentinelReset.zip",
-    "LastUpdate": 1797901222
+    "DownloadLinkInstall": "https://github.com/MarshalTitan/SentinelReset/releases/download/v0.2.1.2/SentinelReset.zip",
+    "DownloadLinkUpdate": "https://github.com/MarshalTitan/SentinelReset/releases/download/v0.2.1.2/SentinelReset.zip",
+    "DownloadLinkTesting": "https://github.com/MarshalTitan/SentinelReset/releases/download/v0.2.1.2/SentinelReset.zip",
+    "LastUpdate": 1798038752
   }
 ]
